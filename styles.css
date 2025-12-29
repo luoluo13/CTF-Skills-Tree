@@ -1,0 +1,708 @@
+/* ==================== 全局样式 ==================== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+:root {
+    /* 颜色系统 */
+    --primary-color: #667eea;
+    --primary-dark: #5568d3;
+    --secondary-color: #764ba2;
+    --success-color: #48bb78;
+    --warning-color: #ed8936;
+    --danger-color: #f56565;
+    --background: #0f172a;
+    --background-light: #1e293b;
+    --background-lighter: #334155;
+    --text-primary: #f1f5f9;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-color: #475569;
+    
+    /* 节点颜色 */
+    --node-locked: #475569;
+    --node-available: #667eea;
+    --node-completed: #48bb78;
+    --node-glow: rgba(102, 126, 234, 0.5);
+    
+    /* 连接线颜色 */
+    --line-locked: #334155;
+    --line-active: #667eea;
+    --line-completed: #48bb78;
+    
+    /* 尺寸 */
+    --node-size: 140px;
+    --node-gap-x: 280px;
+    --node-gap-y: 180px;
+    --header-height: 80px;
+    
+    /* 动画时间 */
+    --transition-fast: 0.2s;
+    --transition-normal: 0.3s;
+    --transition-slow: 0.5s;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+    color: var(--text-primary);
+    overflow-x: hidden;
+    min-height: 100vh;
+}
+
+/* ==================== 容器布局 ==================== */
+.container {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+
+/* ==================== 头部样式 ==================== */
+.header {
+    height: var(--header-height);
+    background: var(--background-light);
+    border-bottom: 2px solid var(--border-color);
+    padding: 0 30px;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    z-index: 100;
+}
+
+.header-content {
+    width: 100%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+}
+
+.title {
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.icon {
+    font-size: 32px;
+}
+
+/* 控制按钮组 */
+.controls {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.progress-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 16px;
+    background: var(--background-lighter);
+    border-radius: 8px;
+}
+
+.progress-text {
+    color: var(--text-secondary);
+    font-size: 14px;
+}
+
+.progress-value {
+    color: var(--primary-color);
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.progress-bar {
+    width: 120px;
+    height: 6px;
+    background: var(--background);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    border-radius: 3px;
+    transition: width var(--transition-normal) ease;
+    width: 0%;
+}
+
+.btn {
+    padding: 10px 18px;
+    background: var(--background-lighter);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn:hover {
+    background: var(--primary-color);
+    border-color: var(--primary-color);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px var(--node-glow);
+}
+
+.btn:active {
+    transform: translateY(0);
+}
+
+.btn-reset {
+    background: var(--danger-color);
+    border-color: var(--danger-color);
+}
+
+.btn-reset:hover {
+    background: #e53e3e;
+    border-color: #e53e3e;
+}
+
+/* ==================== 技能树容器 ==================== */
+.skill-tree-container {
+    flex: 1;
+    overflow: auto;
+    position: relative;
+    background: radial-gradient(circle at 20% 50%, rgba(102, 126, 234, 0.05), transparent 50%),
+                radial-gradient(circle at 80% 50%, rgba(118, 75, 162, 0.05), transparent 50%);
+}
+
+.skill-tree-wrapper {
+    position: relative;
+    min-width: 100%;
+    min-height: 100%;
+    padding: 80px;
+    transform-origin: 0 0;
+    transition: transform var(--transition-normal) ease;
+}
+
+/* SVG连接线层 */
+.connections-layer {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+/* 节点层 */
+.nodes-layer {
+    position: relative;
+    z-index: 2;
+}
+
+/* ==================== 技能节点样式 ==================== */
+.skill-node {
+    position: absolute;
+    width: var(--node-size);
+    height: var(--node-size);
+    cursor: pointer;
+    transition: all var(--transition-normal) ease;
+}
+
+.node-content {
+    width: 100%;
+    height: 100%;
+    border-radius: 16px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    border: 3px solid var(--border-color);
+    background: var(--background-light);
+    transition: all var(--transition-normal) ease;
+}
+
+.node-content::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1), rgba(118, 75, 162, 0.1));
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+}
+
+.node-icon {
+    font-size: 36px;
+    margin-bottom: 10px;
+    transition: transform var(--transition-fast);
+}
+
+.node-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text-primary);
+    transition: color var(--transition-fast);
+}
+
+.node-level {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 6px;
+    padding: 3px 10px;
+    background: var(--background);
+    border-radius: 12px;
+}
+
+/* 节点状态：锁定 */
+.skill-node.locked .node-content {
+    background: var(--background);
+    border-color: var(--node-locked);
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.skill-node.locked .node-title,
+.skill-node.locked .node-icon {
+    color: var(--text-muted);
+}
+
+/* 节点状态：可用 */
+.skill-node.available .node-content {
+    border-color: var(--node-available);
+    background: linear-gradient(135deg, var(--background-light), var(--background-lighter));
+}
+
+.skill-node.available:hover .node-content {
+    transform: translateY(-5px);
+    border-color: var(--primary-color);
+    box-shadow: 0 8px 24px var(--node-glow);
+}
+
+.skill-node.available:hover .node-content::before {
+    opacity: 1;
+}
+
+.skill-node.available:hover .node-icon {
+    transform: scale(1.15);
+}
+
+/* 节点状态：已完成 */
+.skill-node.completed .node-content {
+    background: linear-gradient(135deg, rgba(72, 187, 120, 0.15), rgba(72, 187, 120, 0.05));
+    border-color: var(--node-completed);
+    box-shadow: 0 4px 16px rgba(72, 187, 120, 0.3);
+}
+
+.skill-node.completed .node-icon {
+    color: var(--node-completed);
+}
+
+.skill-node.completed .node-title {
+    color: var(--success-color);
+}
+
+.skill-node.completed .node-content::after {
+    content: '✓';
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 24px;
+    height: 24px;
+    background: var(--success-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: bold;
+    color: white;
+    animation: checkmark 0.5s ease;
+}
+
+@keyframes checkmark {
+    0% {
+        transform: scale(0) rotate(-180deg);
+        opacity: 0;
+    }
+    50% {
+        transform: scale(1.2) rotate(10deg);
+    }
+    100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+    }
+}
+
+/* ==================== 连接线样式 ==================== */
+.connection-line {
+    stroke-width: 2;
+    fill: none;
+    transition: all var(--transition-normal);
+    opacity: 0.6;
+}
+
+.connection-line.locked {
+    stroke: var(--line-locked);
+    stroke-dasharray: 6, 3;
+    opacity: 0.4;
+}
+
+.connection-line.active {
+    stroke: var(--line-active);
+    opacity: 0.7;
+    stroke-width: 2.5;
+}
+
+.connection-line.completed {
+    stroke: var(--line-completed);
+    filter: drop-shadow(0 0 3px rgba(72, 187, 120, 0.4));
+    opacity: 0.8;
+    stroke-width: 2.5;
+}
+
+/* 连接线悬停效果 */
+.connection-line:hover {
+    opacity: 1;
+    stroke-width: 3;
+}
+
+/* 连接线箭头 */
+.connection-arrow {
+    fill: var(--line-locked);
+    transition: fill var(--transition-normal);
+    opacity: 0.6;
+}
+
+.connection-arrow.active {
+    fill: var(--line-active);
+    opacity: 0.8;
+}
+
+.connection-arrow.completed {
+    fill: var(--line-completed);
+    opacity: 0.9;
+}
+
+/* ==================== 详情面板 ==================== */
+.detail-panel {
+    position: fixed;
+    right: -400px;
+    top: var(--header-height);
+    width: 380px;
+    height: calc(100vh - var(--header-height));
+    background: var(--background-light);
+    border-left: 2px solid var(--border-color);
+    box-shadow: -4px 0 24px rgba(0, 0, 0, 0.3);
+    transition: right var(--transition-normal) ease;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-panel.active {
+    right: 0;
+}
+
+.detail-header {
+    padding: 20px 25px;
+    border-bottom: 2px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--background);
+}
+
+.detail-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.detail-close {
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: var(--background-lighter);
+    color: var(--text-primary);
+    font-size: 24px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1;
+}
+
+.detail-close:hover {
+    background: var(--danger-color);
+    transform: rotate(90deg);
+}
+
+.detail-content {
+    flex: 1;
+    padding: 25px;
+    overflow-y: auto;
+}
+
+.skill-name {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 15px;
+    color: var(--primary-color);
+}
+
+.skill-description {
+    line-height: 1.8;
+    color: var(--text-secondary);
+    margin-bottom: 25px;
+}
+
+.skill-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 25px;
+    padding: 15px;
+    background: var(--background);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.meta-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.meta-label {
+    color: var(--text-muted);
+    font-size: 14px;
+}
+
+.meta-value {
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.skill-level {
+    padding: 4px 12px;
+    background: var(--primary-color);
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+.skill-status {
+    padding: 4px 12px;
+    border-radius: 12px;
+    font-size: 12px;
+}
+
+.skill-status.completed {
+    background: var(--success-color);
+}
+
+.skill-status.available {
+    background: var(--primary-color);
+}
+
+.skill-status.locked {
+    background: var(--node-locked);
+}
+
+.skill-prerequisites h5 {
+    color: var(--text-primary);
+    margin-bottom: 12px;
+    font-size: 16px;
+}
+
+.prerequisites-list {
+    list-style: none;
+}
+
+.prerequisites-list li {
+    padding: 10px 15px;
+    background: var(--background);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border-left: 3px solid var(--primary-color);
+    color: var(--text-secondary);
+}
+
+.prerequisites-list li.completed {
+    border-left-color: var(--success-color);
+    color: var(--success-color);
+}
+
+.prerequisites-list li.completed::before {
+    content: '✓ ';
+    font-weight: bold;
+}
+
+/* ==================== 提示信息 ==================== */
+.toast {
+    position: fixed;
+    top: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-100px);
+    padding: 15px 25px;
+    background: var(--background-light);
+    border: 2px solid var(--border-color);
+    border-radius: 8px;
+    color: var(--text-primary);
+    font-weight: 500;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    opacity: 0;
+    transition: all var(--transition-normal);
+    z-index: 1000;
+    pointer-events: none;
+}
+
+.toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+.toast.success {
+    border-color: var(--success-color);
+    background: rgba(72, 187, 120, 0.1);
+    color: var(--success-color);
+}
+
+.toast.error {
+    border-color: var(--danger-color);
+    background: rgba(245, 101, 101, 0.1);
+    color: var(--danger-color);
+}
+
+.toast.warning {
+    border-color: var(--warning-color);
+    background: rgba(237, 137, 54, 0.1);
+    color: var(--warning-color);
+}
+
+/* ==================== 响应式设计 ==================== */
+@media (max-width: 1200px) {
+    :root {
+        --node-size: 120px;
+        --node-gap-x: 240px;
+        --node-gap-y: 160px;
+    }
+    
+    .header-content {
+        flex-wrap: wrap;
+    }
+    
+    .detail-panel {
+        width: 340px;
+    }
+}
+
+@media (max-width: 768px) {
+    :root {
+        --node-size: 100px;
+        --node-gap-x: 200px;
+        --node-gap-y: 140px;
+        --header-height: auto;
+    }
+    
+    .header {
+        padding: 15px;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .title {
+        font-size: 22px;
+    }
+    
+    .controls {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+    
+    .progress-info {
+        order: -1;
+        width: 100%;
+        justify-content: center;
+    }
+    
+    .detail-panel {
+        width: 100%;
+        right: -100%;
+    }
+    
+    .node-icon {
+        font-size: 28px;
+    }
+    
+    .node-title {
+        font-size: 13px;
+    }
+}
+
+/* ==================== 自定义滚动条 ==================== */
+::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--background);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--background-lighter);
+    border-radius: 5px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--border-color);
+}
+
+/* ==================== 加载动画 ==================== */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* 移除节点加载动画的延迟，直接显示 */
+.skill-node:nth-child(1) { animation-delay: 0.1s; }
+.skill-node:nth-child(2) { animation-delay: 0.15s; }
+.skill-node:nth-child(3) { animation-delay: 0.2s; }
+.skill-node:nth-child(4) { animation-delay: 0.25s; }
+.skill-node:nth-child(5) { animation-delay: 0.3s; }
+.skill-node:nth-child(6) { animation-delay: 0.35s; }
+.skill-node:nth-child(7) { animation-delay: 0.4s; }
+.skill-node:nth-child(8) { animation-delay: 0.45s; }
+.skill-node:nth-child(9) { animation-delay: 0.5s; }
+.skill-node:nth-child(10) { animation-delay: 0.55s; }
+.skill-node:nth-child(n+11) { animation-delay: 0.6s; }

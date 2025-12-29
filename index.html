@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CTF 网络安全技能树</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <!-- 顶部控制栏 -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">
+                    <span class="icon">🛡️</span>
+                    CTF 网络安全技能树
+                </h1>
+                <div class="controls">
+                    <div class="progress-info">
+                        <span class="progress-text">学习进度：</span>
+                        <span class="progress-value">0 / 0</span>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                    </div>
+                    <button class="btn btn-zoom-out" title="缩小">
+                        <span>-</span>
+                    </button>
+                    <button class="btn btn-zoom-reset" title="重置缩放">
+                        <span>100%</span>
+                    </button>
+                    <button class="btn btn-zoom-in" title="放大">
+                        <span>+</span>
+                    </button>
+                    <button class="btn btn-reset" title="清除进度">
+                        <span>🔄 重置进度</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 技能树画布区域 -->
+        <main class="skill-tree-container">
+            <div class="skill-tree-wrapper">
+                <svg class="connections-layer"></svg>
+                <div class="nodes-layer"></div>
+            </div>
+        </main>
+
+        <!-- 技能详情面板 -->
+        <aside class="detail-panel" id="detailPanel">
+            <div class="detail-header">
+                <h3 class="detail-title">技能详情</h3>
+                <button class="detail-close">×</button>
+            </div>
+            <div class="detail-content">
+                <h4 class="skill-name"></h4>
+                <p class="skill-description"></p>
+                <div class="skill-meta">
+                    <div class="meta-item">
+                        <span class="meta-label">难度等级：</span>
+                        <span class="meta-value skill-level"></span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-label">学习状态：</span>
+                        <span class="meta-value skill-status"></span>
+                    </div>
+                </div>
+                <div class="skill-prerequisites">
+                    <h5>前置技能：</h5>
+                    <ul class="prerequisites-list"></ul>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- 提示信息 -->
+    <div class="toast" id="toast"></div>
+
+    <script src="data.js"></script>
+    <script src="storage.js"></script>
+    <script src="renderer.js"></script>
+    <script src="interactions.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
